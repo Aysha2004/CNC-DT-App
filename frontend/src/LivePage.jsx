@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { LAST_STEP } from './useSimulation.js'
 import Chart from './Chart.jsx'
 import Machine3D, { STATUS_COLOR } from './Machine3D.jsx'
 
@@ -13,9 +14,18 @@ function Stat({ label, value, unit }) {
   )
 }
 
+function Level({ label, level }) {
+  return (
+    <div className="level">
+      <span className="muted">{label}</span>
+      <b style={{ color: STATUS_COLOR[level] }}>{level?.toUpperCase() ?? '–'}</b>
+    </div>
+  )
+}
+
 export default function LivePage({ sim }) {
   const [part, setPart] = useState('tool')
-  const { data, history, error, running, setRunning, speed, setSpeed, reset } = sim
+  const { data, history, error, running, start, pause, speed, setSpeed, reset } = sim
   const r = data?.readings
   const result = data?.result
   const power = result?.power_w
@@ -31,8 +41,10 @@ export default function LivePage({ sim }) {
   return (
     <>
       <div className="toolbar">
-        <button className="primary" onClick={() => setRunning(true)} disabled={running || !data || data.step >= 250}>Start</button>
-        <button onClick={() => setRunning(false)} disabled={!running}>Pause</button>
+        <button className="primary" onClick={start} disabled={running || (!error && (!data || data.step >= LAST_STEP))}>
+          {error ? 'Resume' : 'Start'}
+        </button>
+        <button onClick={pause} disabled={!running}>Pause</button>
         <button onClick={reset}>Reset (new tool)</button>
         <select value={speed} onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Simulation speed">
           <option value={1}>1x</option>
@@ -60,13 +72,15 @@ export default function LivePage({ sim }) {
         </div>
         <div className="side">
           <div className="card">
-            <div className="label">Machine status</div>
+            <div className="label">Overall status</div>
             <div className="value" style={{ color: STATUS_COLOR[result?.status] }}>
               {result?.status.toUpperCase() ?? '–'}
             </div>
+            <Level label="Operating risk now" level={result?.operating_status} />
+            <Level label="Tool condition (wear)" level={result?.tool_condition} />
           </div>
           <Stat label="Failure risk (XGBoost)" value={result ? (result.failure_risk * 100).toFixed(1) : '–'} unit="%" />
-          <Stat label="RUL (physics estimate)" value={result?.rul_minutes ?? '–'} unit="min" />
+          <Stat label="RUL at current speed (physics estimate)" value={result?.rul_minutes ?? '–'} unit="min" />
           <div className="card">
             <div className="label">Spindle load: {power ?? '–'} W</div>
             <div className="gauge">

@@ -68,6 +68,13 @@ try:
         seen.setdefault(call("/recommend", readings_at(step))["status"], step)
     check("simulated run reaches all states", set(seen) == {"normal", "warning", "critical"},
           f"first step per status: {seen}")
+
+    rank = ["normal", "warning", "critical"]
+    run = [call(f"/live/{step}")["result"] for step in range(251)]
+    tool = [rank.index(x["tool_condition"]) for x in run]
+    check("tool condition never reverses", tool == sorted(tool))
+    check("overall status is never below tool condition",
+          all(rank.index(x["status"]) >= t for x, t in zip(run, tool)))
 except Exception as e:
     check("API", False, repr(e))
 finally:

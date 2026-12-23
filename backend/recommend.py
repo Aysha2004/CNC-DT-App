@@ -1,4 +1,11 @@
-from predict import predict
+from predict import BASE_LIFE, predict
+
+LEVELS = ["normal", "warning", "critical"]
+ADVICE = {
+    "normal": "Continue monitoring.",
+    "warning": "Schedule an inspection soon and reduce the load.",
+    "critical": "Stop and inspect, or replace the tool now.",
+}
 
 def recommend(readings):
     result = predict(readings)
@@ -6,26 +13,44 @@ def recommend(readings):
     rul = result["rul_minutes"]
     power = readings["Torque"] * readings["Rotational speed"] * 2 * 3.14159 / 60
 
+    # Current operating risk: conditions right now. It can rise and fall.
     reasons = []
     if risk >= 0.5:
         reasons.append("high failure risk from the ML model")
     elif risk >= 0.1:
         reasons.append("raised failure risk from the ML model")
     if rul < 30:
-        reasons.append("very little tool life left")
+        reasons.append("very little tool life left at this speed")
     elif rul < 70:
-        reasons.append("tool life running low")
+        reasons.append("tool life running low at this speed")
     if power < 3500 or power > 9000:
         reasons.append("power outside the normal 3500-9000 W range")
 
     if risk >= 0.5 or rul < 30:
-        status, advice = "critical", "Stop and inspect, or replace the tool now."
+        operating = "critical"
     elif risk >= 0.1 or rul < 70 or power < 3500 or power > 9000:
-        status, advice = "warning", "Schedule an inspection soon and reduce the load."
+        operating = "warning"
     else:
-        status, advice = "normal", "Continue monitoring."
+        operating = "normal"
 
-    return {"status": status, "advice": advice, "reasons": reasons,
+    # Accumulated tool degradation: depends on wear only, so it cannot improve
+    # until the tool is replaced. Same 70 and 30 minute limits, at reference speed.
+    wear = readings["Tool wear"]
+    life_left = BASE_LIFE - wear
+    if life_left < 30:
+        tool = "critical"
+    elif life_left < 70:
+        tool = "warning"
+    else:
+        tool = "normal"
+    if tool != "normal":
+        reasons.append(f"accumulated tool wear is {wear} min")
+
+    # Overall status is the worse of the two.
+    status = max(operating, tool, key=LEVELS.index)
+
+    return {"status": status, "operating_status": operating, "tool_condition": tool,
+            "advice": ADVICE[status], "reasons": reasons,
             "failure_risk": risk, "rul_minutes": rul, "power_w": round(power)}
 
 if __name__ == "__main__":

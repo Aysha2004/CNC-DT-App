@@ -43,13 +43,23 @@ illustrative. The previews predate the decisions above; the decisions win.
   XGBoost 0.844 / 0.794 / 0.818 / 0.870 (reproduced 2026-12-23).
 - RUL = max(0, 240 * (1500/rpm)^4 - wear). Physics estimate with assumed constants, not ML.
   It changes with speed, so never label it "of 240 min".
-- Critical: risk >= 50% or RUL < 30. Warning: risk >= 10%, RUL < 70, or power outside
-  3,500-9,000 W. Else Normal. Demonstration thresholds only.
+- Status has two parts (decided 2026-12-23); overall status is the worse one.
+  - Operating risk (can rise and fall): Critical if risk >= 50% or RUL at current speed < 30;
+    Warning if risk >= 10%, that RUL < 70, or power outside 3,500-9,000 W.
+  - Tool condition (wear only, never reverses until reset): life left = 240 - wear.
+    Critical if < 30 (wear > 210), Warning if < 70 (wear > 170).
+  - No latching of the worst status. Demonstration thresholds only.
+- API: `/recommend` results include `status`, `operating_status`, `tool_condition`.
 - SHAP explains the model, not physical causation.
 
 ## Status
 Verified: model metrics, SHAP local values, API, simulated run.
 Done: app shell and Live Twin page (`frontend/`), `GET /live/{step}`.
+Fixed (2026-12-23): status split into operating risk and tool condition; after a lost
+connection, Resume retries the same step and keeps history. Checked with `scripts/verify.py`
+and a headless browser test that stopped and restarted the API.
+Simulated run: overall Warning at minute 137, Critical at 211. Operating risk still moves
+both ways by design. The RUL value also moves with speed.
 Live Twin: awaiting user approval.
 
 ### Local test progress (Windows PowerShell, project in `$HOME\CNC-DT-App`)
@@ -62,7 +72,8 @@ Python 3.12.10, Node v26.13.1, Git 2.56.1.
    (output not yet received).
 5. Next: `npm.cmd run dev`, open the address it shows (usually http://localhost:5173).
 6. Then test one at a time: start/pause/reset, speed 1x/5x/10x, rotate, zoom, click parts,
-   alerts and charts; Warning appears near minute 137, Critical near minute 220.
+   alerts and charts; Warning appears near minute 137, Critical near minute 211.
+   First apply the fix patch and restart the backend. Also test Resume after stopping the API.
 7. Then ask the user to approve Live Twin.
 
 After approval: What-If, then Overview and RUL, Advisor & Explainability, Data & Logs, Google sign-in, deploy.

@@ -46,12 +46,23 @@ export function useSimulation() {
     return () => clearTimeout(t)
   }, [running, data, run.step, speed])
 
+  // Start or resume. If the current step never arrived (lost connection),
+  // request the same step again. History is kept.
+  const start = useCallback(() => {
+    setError(null)
+    setRunning(true)
+    if (data?.step !== run.step) setRun((r) => ({ ...r }))
+  }, [data, run.step])
+
+  const pause = useCallback(() => setRunning(false), [])
+
   const reset = useCallback(() => {
     setRunning(false)
     setData(null)
+    setError(null)
     setHistory([])
     setRun((r) => ({ id: r.id + 1, step: 0 }))
   }, [])
 
-  return { data, history, error, running, setRunning, speed, setSpeed, reset }
+  return { data, history, error, running, start, pause, speed, setSpeed, reset }
 }
