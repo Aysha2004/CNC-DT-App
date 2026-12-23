@@ -1,85 +1,98 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { Particles, toolPath, Workpiece } from './Cutting.jsx'
+import { Bed, Beacon, Box, Carriage, Cyl, Gantry, TEAL } from './Router.jsx'
 
 export const STATUS_COLOR = { normal: '#3ddc97', warning: '#ffcc4d', critical: '#ff5d5d' }
 
-function Controls() {
+const VIEWS = {
+  machine: { position: [9.5, 8, 12], target: [0, 1.8, 0] },
+  cut: { position: [3.2, 3.8, 4.6], target: [0, 1.6, 0] },
+}
+
+function Controls({ view }) {
   const { camera, gl } = useThree()
   const controls = useRef(null)
   useEffect(() => {
     const c = new OrbitControls(camera, gl.domElement)
-    c.target.set(0, 2.1, 0)
     c.enableDamping = true
-    c.minDistance = 3
-    c.maxDistance = 14
+    c.minDistance = 2.5
+    c.maxDistance = 26
     c.maxPolarAngle = Math.PI / 2.05
     controls.current = c
     return () => c.dispose()
   }, [camera, gl])
+  useEffect(() => {
+    camera.position.set(...VIEWS[view].position)
+    controls.current.target.set(...VIEWS[view].target)
+  }, [view, camera])
   useFrame(() => controls.current?.update())
   return null
 }
 
-// Studio reflections, so metal parts do not render black.
-function Reflections() {
-  const { gl, scene } = useThree()
-  useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl)
-    const target = pmrem.fromScene(new RoomEnvironment(), 0.04)
-    scene.environment = target.texture
-    return () => {
-      scene.environment = null
-      target.dispose()
-      pmrem.dispose()
-    }
-  }, [gl, scene])
-  return null
-}
-
-function Box({ size, position, color = '#3a4250', metal = 0.5, rough = 0.45, ...rest }) {
-  return (
-    <mesh position={position} castShadow receiveShadow {...rest}>
-      <boxGeometry args={size} />
-      <meshStandardMaterial color={color} metalness={metal} roughness={rough} />
-    </mesh>
-  )
-}
-
-function Cylinder({ r, h, position, color, metal = 0.8, rough = 0.3, emissive = '#000000' }) {
-  return (
-    <mesh position={position} castShadow>
-      <cylinderGeometry args={[r, r, h, 32]} />
-      <meshStandardMaterial color={color} metalness={metal} roughness={rough} emissive={emissive} />
-    </mesh>
-  )
-}
-
 function Machine({ readings, status, running, onSelect }) {
   const spindle = useRef(null)
-  const table = useRef(null)
-  const time = useRef(0)
+  const head = useRef(null)
+  const gantry = useRef(null)
+  const carriage = useRef(null)
+  const workpiece = useRef(null)
+  const chips = useRef(null)
+  const sparks = useRef(null)
+  const progress = useRef(0)
+  const tip = useMemo(() => new THREE.Vector3(), [])
   const rpm = readings?.['Rotational speed'] ?? 0
+  const torque = readings?.Torque ?? 0
   const wear = readings?.['Tool wear'] ?? 0
   const tempGap = readings ? readings['Process temperature'] - readings['Air temperature'] : 10
+  const load = (torque * rpm * 2 * Math.PI) / 60 / 6000 // 1 is about a typical cutting power
 
-  // Spin is slowed about 100 times so it stays visible.
-  useFrame((_, delta) => {
-    if (!running) return
-    time.current += delta
-    spindle.current.rotation.y -= (rpm / 60) * Math.PI * 2 * delta * 0.01 * 4
-    table.current.position.x = Math.sin(time.current * 0.7) * 0.45 // illustrative motion
+  // Reset (new tool) clears the readings, so load a fresh workpiece too.
+  useEffect(() => {
+    if (readings) return
+    progress.current = 0
+    workpiece.current.fresh()
+  }, [readings])
+
+  useFrame(({ clock }, rawDelta) => {
+    const delta = Math.min(rawDelta, 0.05)
+    // Spin is slowed about 25 times so it stays visible.
+    if (running) spindle.current.rotation.y -= (rpm / 60) * Math.PI * 2 * delta * 0.04
+
+    // The Z slide lowers into the work while running and lifts clear when stopped.
+    const target = running ? -0.06 : 0.35
+    head.current.position.y = THREE.MathUtils.damp(head.current.position.y, target, 5, delta)
+    const cutting = running && head.current.position.y < -0.04
+
+    if (cutting) {
+      const before = Math.floor(progress.current)
+      progress.current += delta * 0.35
+      // After the last row, start on a fresh workpiece.
+      if (Math.floor(progress.current) !== before && Math.floor(progress.current) % 4 === 0) workpiece.current.fresh()
+    }
+    const path = toolPath(progress.current)
+    // On a gantry machine the work stays still: the gantry moves front to back,
+    // the carriage moves sideways.
+    carriage.current.position.x = path.x
+    gantry.current.position.z = THREE.MathUtils.damp(gantry.current.position.z, path.z, 10, delta)
+    if (cutting) workpiece.current.cut(path.x, path.row)
+
+    // Extra shake when critical.
+    const shake = cutting && status === 'critical' ? 0.008 : 0
+    head.current.position.x = Math.sin(clock.elapsedTime * 90) * shake
+
+    tip.set(carriage.current.position.x, 1.26, gantry.current.position.z)
+    chips.current.update(delta, tip, cutting ? 60 * load : 0)
+    sparks.current.update(delta, tip, cutting ? 8 + 90 * Math.min(1, wear / 240) ** 3 : 0)
   })
 
   const wearRatio = Math.min(1, wear / 240)
-  const tipColor = new THREE.Color('#d8dde6').lerp(new THREE.Color('#ff3b1f'), wearRatio)
+  const tipColor = new THREE.Color('#d8efee').lerp(new THREE.Color('#ff3b1f'), wearRatio)
   const heat = new THREE.Color('#000000').lerp(
-    new THREE.Color('#4a1500'),
+    new THREE.Color('#5a2200'),
     THREE.MathUtils.clamp((tempGap - 9.8) / 1.2, 0, 1),
   )
-  const beacon = STATUS_COLOR[status] ?? '#667085'
   const pick = (part) => (e) => {
     e.stopPropagation()
     onSelect(part)
@@ -87,77 +100,59 @@ function Machine({ readings, status, running, onSelect }) {
 
   return (
     <group>
-      <Box size={[4.4, 0.5, 3]} position={[0, 0.25, 0]} color="#4a5364" />
-      <Box size={[4.6, 0.12, 3.2]} position={[0, 0.06, 0]} color="#ff7a1a" />
-      {/* column and guide rails */}
-      <Box size={[1.6, 3.4, 0.8]} position={[0, 2.2, -1.05]} color="#69758a" />
-      {[-0.45, 0.45].map((x) => (
-        <Box key={x} size={[0.12, 2.8, 0.08]} position={[x, 2.4, -0.61]} color="#c3cad6" metal={0.9} />
-      ))}
-      {/* spindle head */}
-      <group onClick={pick('spindle')}>
-        <mesh position={[0, 2.85, -0.2]} castShadow>
-          <boxGeometry args={[1.15, 1.1, 0.85]} />
-          <meshStandardMaterial color="#e86a10" metalness={0.35} roughness={0.4} emissive={heat} />
-        </mesh>
-        <Cylinder r={0.3} h={0.35} position={[0, 2.14, 0.05]} color="#9aa3b2" />
-      </group>
-      {/* rotating holder and end mill */}
-      <group ref={spindle} position={[0, 1.95, 0.05]}>
-        <group onClick={pick('spindle')}>
-          <Cylinder r={0.2} h={0.18} position={[0, -0.05, 0]} color="#c3cad6" />
-          <Box size={[0.44, 0.06, 0.1]} position={[0, -0.05, 0]} color="#ff7a1a" />
-        </group>
-        <group onClick={pick('tool')}>
-          <Cylinder r={0.085} h={0.42} position={[0, -0.35, 0]} color="#b8c0cc" />
-          {Array.from({ length: 10 }, (_, i) => (
-            <mesh key={i} position={[0, -0.36 - i * 0.028, 0]} rotation={[0, i * 0.35, 0]}>
-              <boxGeometry args={[0.215, 0.03, 0.045]} />
-              <meshStandardMaterial color={tipColor} metalness={0.8} roughness={0.3} />
-            </mesh>
-          ))}
-          <Cylinder r={0.09} h={0.05} position={[0, -0.64, 0]} color={tipColor} emissive={wearRatio > 0.8 ? '#801000' : '#000000'} />
+      <group onClick={pick('table')}>
+        <Bed />
+        <group position={[0, 0.98, 0]}>
+          <Workpiece ref={workpiece} />
         </group>
       </group>
-      {/* saddle, table, vise and workpiece */}
-      <Box size={[2.2, 0.3, 1.6]} position={[0, 0.65, 0.15]} color="#444d5c" />
-      <group ref={table} onClick={pick('table')}>
-        <Box size={[2.8, 0.18, 1.35]} position={[0, 0.89, 0.15]} color="#8b94a3" metal={0.8} />
-        {[-0.45, -0.15, 0.45, 0.75].map((z) => (
-          <Box key={z} size={[2.8, 0.01, 0.05]} position={[0, 0.985, z]} color="#2a303b" />
-        ))}
-        {[-0.22, 0.52].map((z) => (
-          <Box key={z} size={[0.9, 0.22, 0.12]} position={[0, 1.09, z]} color="#3a4250" />
-        ))}
-        <Box size={[0.8, 0.3, 0.6]} position={[0, 1.13, 0.15]} color="#aeb8c6" metal={0.85} />
+      <group ref={gantry}>
+        <Gantry />
+        <group onClick={pick('beacon')}>
+          <Beacon color={STATUS_COLOR[status] ?? '#667085'} />
+        </group>
+        <group ref={carriage}>
+          <Carriage />
+          {/* Z slide with the spindle motor */}
+          <group ref={head} position={[0, 0.35, 0]}>
+            <Box size={[0.66, 0.95, 0.06]} position={[0, 2.12, -0.2]} color={TEAL.light} />
+            <group onClick={pick('spindle')}>
+              <Box size={[0.56, 0.22, 0.2]} position={[0, 2.02, -0.14]} />
+              <Cyl r={0.27} h={0.22} position={[0, 2.02, 0]} />
+              <Cyl r={0.23} h={0.72} position={[0, 2.02, 0]} color={TEAL.light} emissive={heat} />
+              <Cyl r={0.19} h={0.1} position={[0, 2.43, 0]} color={TEAL.dark} />
+              <Cyl r={0.04} h={0.16} position={[-0.09, 2.54, 0]} />
+              <Cyl r={0.04} h={0.12} position={[0.09, 2.52, 0]} />
+              <Cyl r={0.08} h={0.1} position={[0, 1.61, 0]} />
+            </group>
+            <group ref={spindle}>
+              <Cyl r={0.1} h={0.08} sides={6} position={[0, 1.52, 0]} color={TEAL.light} />
+              <group onClick={pick('tool')}>
+                <Cyl r={0.04} h={0.22} position={[0, 1.39, 0]} color={tipColor} />
+                {Array.from({ length: 6 }, (_, i) => (
+                  <Box key={i} size={[0.13, 0.022, 0.03]} position={[0, 1.37 - i * 0.015, 0]}
+                    rotation={[0, i * 0.55, 0]} color={tipColor} />
+                ))}
+              </group>
+            </group>
+          </group>
+        </group>
       </group>
-      {/* status beacon */}
-      <group onClick={pick('beacon')}>
-        <Cylinder r={0.04} h={0.45} position={[0.6, 4.1, -1.05]} color="#9aa3b2" />
-        <mesh position={[0.6, 4.45, -1.05]}>
-          <cylinderGeometry args={[0.13, 0.13, 0.28, 24]} />
-          <meshStandardMaterial color={beacon} emissive={beacon} emissiveIntensity={0.55} />
-        </mesh>
-        <pointLight position={[0.6, 4.6, -0.8]} color={beacon} intensity={4} distance={4} />
-      </group>
-      {/* control panel */}
-      <Box size={[0.1, 1.6, 0.1]} position={[2.05, 1.3, 0.9]} color="#3a4250" />
-      <Box size={[0.75, 0.6, 0.12]} position={[2.05, 2.25, 0.95]} rotation={[-0.15, -0.35, 0]} color="#1b1f27" />
+      <Particles ref={chips} count={220} size={[0.035, 0.008, 0.015]} color="#eafffd" glow gravity={5} speed={0.7} life={1.6} />
+      <Particles ref={sparks} count={120} size={[0.012, 0.012, 0.04]} color="#ffb347" glow gravity={3} speed={1} life={0.35} />
     </group>
   )
 }
 
 export default function Machine3D(props) {
   return (
-    <Canvas shadows camera={{ position: [5.2, 4.6, 7.2], fov: 40 }}>
-      <color attach="background" args={['#14171d']} />
-      <hemisphereLight args={['#dfe8ff', '#20242c', 0.8]} />
-      <directionalLight position={[4, 7, 5]} intensity={2.2} castShadow />
-      <directionalLight position={[-5, 3, -2]} intensity={0.7} color="#7fa8ff" />
-      <Reflections />
+    <Canvas shadows camera={{ position: VIEWS.machine.position, fov: 22 }}>
+      <color attach="background" args={['#04171d']} />
+      <ambientLight intensity={1.3} />
+      <directionalLight position={[3, 8, 5]} intensity={1.7} castShadow
+        shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} />
       <Machine {...props} />
-      <gridHelper args={[14, 28, '#333a46', '#222731']} />
-      <Controls />
+      <Controls view={props.view} />
     </Canvas>
   )
 }

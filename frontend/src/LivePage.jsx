@@ -25,6 +25,7 @@ function Level({ label, level }) {
 
 export default function LivePage({ sim }) {
   const [part, setPart] = useState('tool')
+  const [view, setView] = useState('machine')
   const { data, history, error, running, start, pause, speed, setSpeed, reset } = sim
   const r = data?.readings
   const result = data?.result
@@ -34,7 +35,7 @@ export default function LivePage({ sim }) {
   const details = {
     tool: ['Cutting tool', `Wear ${r?.['Tool wear'] ?? '–'} min. Estimated RUL at this speed: ${result?.rul_minutes ?? '–'} min.`],
     spindle: ['Spindle', `${r?.['Rotational speed'] ?? '–'} rpm at ${r?.Torque ?? '–'} Nm, ${power ?? '–'} W. Temperature difference ${gap} K.`],
-    table: ['Table and workpiece', 'Motion is illustrative. The dataset has no feed data.'],
+    table: ['Table and workpiece', 'The cutting path is illustrative. The dataset has no feed data.'],
     beacon: ['Status beacon', result ? `${result.status}: ${result.advice}` : 'Waiting for data.'],
   }[part]
 
@@ -63,12 +64,15 @@ export default function LivePage({ sim }) {
 
       <div className="live">
         <div className="card viewer">
-          <Machine3D readings={r} status={result?.status} running={running} onSelect={setPart} />
+          <Machine3D readings={r} status={result?.status} running={running} onSelect={setPart} view={view} />
+          <button className="view" onClick={() => setView(view === 'cut' ? 'machine' : 'cut')}>
+            {view === 'cut' ? 'Full machine' : 'Close-up of cut'}
+          </button>
           <div className="overlay">
             <b>{details[0]}</b>
             <span>{details[1]}</span>
           </div>
-          <div className="hint">Drag to rotate · scroll to zoom · click a part</div>
+          <div className="hint">Cutting path is illustrative · drag to rotate · scroll to zoom · click a part</div>
         </div>
         <div className="side">
           <div className="card">

@@ -60,6 +60,15 @@ connection, Resume retries the same step and keeps history. Checked with `script
 and a headless browser test that stopped and restarted the API.
 Simulated run: overall Warning at minute 137, Critical at 211. Operating risk still moves
 both ways by design. The RUL value also moves with speed.
+Upgraded (2026-12-23): the 3D view is a gantry CNC router in a teal technical-illustration
+style with dark outlines (user's reference picture; replaces the earlier enclosed machine).
+The rest of the app keeps the charcoal and orange theme. It shows the gantry and Z slide
+moving, the workpiece being cut, chips (spindle power), sparks and tool colour (wear), a
+status lamp and a close-up view (`Router.jsx`, `Cutting.jsx`, `Machine3D.jsx`).
+The cutting path is illustrative. Checked in a headless browser only; user to check.
+Status split and reconnect fix applied on the user's laptop; not yet pushed to GitHub.
+Start both servers from one PowerShell window: `Start-Process powershell` for the backend
+(`-WorkingDirectory` set to `backend`), then `npm.cmd run dev` in `frontend`.
 Live Twin: awaiting user approval.
 
 ### Local test progress (Windows PowerShell, project in `$HOME\CNC-DT-App`)
