@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 
 export const STATUS_COLOR = { normal: '#3ddc97', warning: '#ffcc4d', critical: '#ff5d5d' }
 
@@ -10,7 +11,7 @@ function Controls() {
   const controls = useRef(null)
   useEffect(() => {
     const c = new OrbitControls(camera, gl.domElement)
-    c.target.set(0, 1.5, 0)
+    c.target.set(0, 2.1, 0)
     c.enableDamping = true
     c.minDistance = 3
     c.maxDistance = 14
@@ -19,6 +20,22 @@ function Controls() {
     return () => c.dispose()
   }, [camera, gl])
   useFrame(() => controls.current?.update())
+  return null
+}
+
+// Studio reflections, so metal parts do not render black.
+function Reflections() {
+  const { gl, scene } = useThree()
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl)
+    const target = pmrem.fromScene(new RoomEnvironment(), 0.04)
+    scene.environment = target.texture
+    return () => {
+      scene.environment = null
+      target.dispose()
+      pmrem.dispose()
+    }
+  }, [gl, scene])
   return null
 }
 
@@ -70,10 +87,10 @@ function Machine({ readings, status, running, onSelect }) {
 
   return (
     <group>
-      <Box size={[4.4, 0.5, 3]} position={[0, 0.25, 0]} color="#2a303b" />
+      <Box size={[4.4, 0.5, 3]} position={[0, 0.25, 0]} color="#4a5364" />
       <Box size={[4.6, 0.12, 3.2]} position={[0, 0.06, 0]} color="#ff7a1a" />
       {/* column and guide rails */}
-      <Box size={[1.6, 3.4, 0.8]} position={[0, 2.2, -1.05]} color="#3a4250" />
+      <Box size={[1.6, 3.4, 0.8]} position={[0, 2.2, -1.05]} color="#69758a" />
       {[-0.45, 0.45].map((x) => (
         <Box key={x} size={[0.12, 2.8, 0.08]} position={[x, 2.4, -0.61]} color="#c3cad6" metal={0.9} />
       ))}
@@ -132,11 +149,12 @@ function Machine({ readings, status, running, onSelect }) {
 
 export default function Machine3D(props) {
   return (
-    <Canvas shadows camera={{ position: [4.6, 3.8, 6], fov: 40 }}>
+    <Canvas shadows camera={{ position: [5.2, 4.6, 7.2], fov: 40 }}>
       <color attach="background" args={['#14171d']} />
-      <hemisphereLight args={['#dfe8ff', '#20242c', 1.4]} />
+      <hemisphereLight args={['#dfe8ff', '#20242c', 0.8]} />
       <directionalLight position={[4, 7, 5]} intensity={2.2} castShadow />
       <directionalLight position={[-5, 3, -2]} intensity={0.7} color="#7fa8ff" />
+      <Reflections />
       <Machine {...props} />
       <gridHelper args={[14, 28, '#333a46', '#222731']} />
       <Controls />

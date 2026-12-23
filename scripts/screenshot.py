@@ -13,7 +13,7 @@ with sync_playwright() as p:
     page.wait_for_function("document.body.innerText.includes('WARNING')", timeout=60000)
     page.get_by_role("button", name="Pause").click()
     page.wait_for_timeout(2000)
-    image = base64.b64encode(page.screenshot(type="jpeg", quality=55)).decode()
+    image = base64.b64encode(page.screenshot(type="jpeg", quality=55, full_page=True)).decode()
     print("SHOT_BEGIN")
     for i in range(0, len(image), 2000):
         print("SHOT:" + image[i:i + 2000])
