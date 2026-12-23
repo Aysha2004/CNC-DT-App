@@ -8,9 +8,12 @@ Final-year undergraduate project (CSE, TIST). Must be credible, polished and exp
 - Never commit credentials, API secrets or `.env` files.
 - Never fabricate accuracy, sensor connections or completed features.
 - Claude handles Git for this repo.
+- One module at a time: don't start the next until the user approves the current one.
+- Local testing help: one step at a time, concise. Keep this file current as decisions and status change.
 
 ## Decisions
 - One machine. Live data is a **simulated run** (`backend/simulation.py`): steady wear, resettable.
+- Web app for now. Later, possibly an installable PWA.
 - Sign-in: Google through Supabase. No email code, no password form.
 - React + Three.js (Vercel), existing FastAPI (Render), logs in Supabase with CSV export.
   Render's free tier loses local files, so SQLite there is not persistent.
@@ -47,7 +50,9 @@ illustrative. The previews predate the decisions above; the decisions win.
 ## Status
 Verified: model metrics, SHAP local values, API, simulated run.
 Done: app shell and Live Twin page (`frontend/`), `GET /live/{step}`.
-Next: What-If, then Overview and RUL, Advisor & Explainability, Data & Logs, Google sign-in, deploy.
+Live Twin: awaiting user approval. Local test on Windows (2026-12-23): tools checked, repo cloned,
+backend packages installed; running the backend and frontend is still to be tested.
+After approval: What-If, then Overview and RUL, Advisor & Explainability, Data & Logs, Google sign-in, deploy.
 
 ## Checking changes
 Sessions may lack package installs. GitHub Actions verifies the backend, builds the frontend and
