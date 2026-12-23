@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import LivePage from './LivePage.jsx'
+import OverviewPage from './OverviewPage.jsx'
+import RulPage from './RulPage.jsx'
 import WhatIfPage from './WhatIfPage.jsx'
 import { useSimulation } from './useSimulation.js'
 import { useWhatIf } from './useWhatIf.js'
 
 const PAGES = [
   { name: 'Live Twin', subtitle: 'Simulated run of one CNC milling machine', ready: true },
-  { name: 'Overview' },
-  { name: 'RUL Prediction' },
+  { name: 'Overview', subtitle: 'Health of the machine in the current run', ready: true },
+  { name: 'RUL Prediction', subtitle: 'Remaining useful life of the cutting tool', ready: true },
   { name: 'What-If', subtitle: 'Try different operating conditions on a copy of the machine', ready: true },
   { name: 'Advisor & Explainability' },
   { name: 'Data & Logs' },
@@ -37,7 +39,10 @@ export default function App() {
           </div>
           <span className="badge">{page === 'What-If' ? 'Hypothetical scenario · CNC-001' : 'Simulated data · CNC-001'}</span>
         </header>
-        {page === 'Live Twin' ? <LivePage sim={sim} /> : <WhatIfPage scenario={scenario} live={sim.data} />}
+        {page === 'Live Twin' && <LivePage sim={sim} />}
+        {page === 'Overview' && <OverviewPage sim={sim} />}
+        {page === 'RUL Prediction' && <RulPage sim={sim} />}
+        {page === 'What-If' && <WhatIfPage scenario={scenario} live={sim.data} />}
       </main>
     </div>
   )

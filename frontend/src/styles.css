@@ -42,6 +42,11 @@ input[type='range'] { display: block; width: 100%; accent-color: #ff7a1a; }
 .charts.three { grid-template-columns: repeat(3, 1fr); }
 .advice { margin: 10px 0 2px; }
 .stale { opacity: 0.55; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; margin-top: 4px; }
+.block { margin-top: 12px; }
+.events { list-style: none; padding: 0; margin: 8px 0 0; max-height: 220px; overflow: auto; }
+.events li { padding: 4px 0; border-top: 1px solid #232833; }
+.formula { font-family: ui-monospace, monospace; color: #ff9a4d; overflow-wrap: anywhere; }
 .alert { border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid; }
 .alert.warning { background: #2b2410; border-color: #ffcc4d; }
 .alert.critical { background: #2d1416; border-color: #ff5d5d; }

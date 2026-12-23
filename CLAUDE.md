@@ -69,7 +69,7 @@ The cutting path is illustrative. Checked in a headless browser only; user to ch
 **Live Twin: approved by the user (2026-12-23).**
 Future enhancement (not now): a more detailed graphical model of the CNC machine.
 
-**What-If: built, awaiting user approval.** `WhatIfPage.jsx`, `useWhatIf.js`.
+**What-If: approved by the user (2026-12-23).** `WhatIfPage.jsx`, `useWhatIf.js`.
 - Uses a frozen copy of a live reading and `POST /simulate`; it never writes to the live run.
 - Sliders: speed, torque, air and process temperature (training-data ranges). Wear is not changed.
 - Own 3D twin with Original/Modified switch; comparison bars for risk, RUL and power; condition cards.
@@ -82,7 +82,11 @@ Start both servers from one PowerShell window: `Start-Process powershell` for th
 ### Local setup (Windows PowerShell, project in `$HOME\CNC-DT-App`)
 Python 3.12.10, Node v26.13.1, Git 2.56.1. Backend venv in `backend\.venv`. Both servers run.
 
-After What-If is approved: Overview and RUL, Advisor & Explainability, Data & Logs, Google sign-in, deploy.
+**Overview and RUL Prediction: built, awaiting user approval** (`OverviewPage.jsx`, `RulPage.jsx`,
+`shared.jsx`). Both read the same live run; no backend change. Status changes list the minute
+first seen (5x/10x skip minutes).
+
+After approval: Advisor & Explainability, Data & Logs, Google sign-in, deploy.
 
 ## Checking changes
 Sessions may lack package installs. GitHub Actions verifies the backend, builds the frontend and

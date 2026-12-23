@@ -1,18 +1,8 @@
 import { useState } from 'react'
+import { Stat } from './shared.jsx'
 import { LAST_STEP } from './useSimulation.js'
 import Chart from './Chart.jsx'
 import Machine3D, { STATUS_COLOR } from './Machine3D.jsx'
-
-function Stat({ label, value, unit }) {
-  return (
-    <div className="card stat">
-      <div className="label">{label}</div>
-      <div className="value">
-        {value} <small>{unit}</small>
-      </div>
-    </div>
-  )
-}
 
 function Level({ label, level }) {
   return (
