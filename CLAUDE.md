@@ -37,7 +37,7 @@ illustrative. The previews predate the decisions above; the decisions win.
 - XGBoost primary, Random Forest comparison. Split 80:20, stratified, seed 42.
 - Recorded test results (2,000 rows, 68 failures), precision / recall / F1 / PR-AUC:
   RF 0.898 / 0.779 / 0.835 / 0.851 (reproduced 2026-12-23);
-  XGBoost 0.844 / 0.794 / 0.818 / 0.870 (not yet re-verified).
+  XGBoost 0.844 / 0.794 / 0.818 / 0.870 (reproduced 2026-12-23).
 - RUL = max(0, 240 * (1500/rpm)^4 - wear). Physics estimate with assumed constants, not ML.
   It changes with speed, so never label it "of 240 min".
 - Critical: risk >= 50% or RUL < 30. Warning: risk >= 10%, RUL < 70, or power outside
@@ -45,4 +45,11 @@ illustrative. The previews predate the decisions above; the decisions win.
 - SHAP explains the model, not physical causation.
 
 ## Status
-Done: backend copied, simulation added. Next: verify XGBoost, SHAP and API, then build.
+Verified: model metrics, SHAP local values, API, simulated run.
+Done: app shell and Live Twin page (`frontend/`), `GET /live/{step}`.
+Next: What-If, then Overview and RUL, Advisor & Explainability, Data & Logs, Google sign-in, deploy.
+
+## Checking changes
+Sessions may lack package installs. GitHub Actions verifies the backend, builds the frontend and
+prints a screenshot (`SHOT:` base64 lines in the job log). Run locally:
+`cd backend && uvicorn api:app`, then `cd frontend && npm install && npm run dev`.

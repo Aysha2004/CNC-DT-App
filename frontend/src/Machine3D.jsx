@@ -136,7 +136,7 @@ function Machine({ readings, status, running, onSelect }) {
         <Cylinder r={0.04} h={0.45} position={[0.6, 4.1, -1.05]} color="#9aa3b2" />
         <mesh position={[0.6, 4.45, -1.05]}>
           <cylinderGeometry args={[0.13, 0.13, 0.28, 24]} />
-          <meshStandardMaterial color={beacon} emissive={beacon} emissiveIntensity={1.4} />
+          <meshStandardMaterial color={beacon} emissive={beacon} emissiveIntensity={0.55} />
         </mesh>
         <pointLight position={[0.6, 4.6, -0.8]} color={beacon} intensity={4} distance={4} />
       </group>
