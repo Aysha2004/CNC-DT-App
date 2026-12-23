@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+export const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
 export const LAST_STEP = 250
 
 // Steps through the backend's simulated run. One step is one minute of tool wear.

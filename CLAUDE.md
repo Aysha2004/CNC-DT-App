@@ -66,26 +66,23 @@ The rest of the app keeps the charcoal and orange theme. It shows the gantry and
 moving, the workpiece being cut, chips (spindle power), sparks and tool colour (wear), a
 status lamp and a close-up view (`Router.jsx`, `Cutting.jsx`, `Machine3D.jsx`).
 The cutting path is illustrative. Checked in a headless browser only; user to check.
-Status split and reconnect fix applied on the user's laptop; not yet pushed to GitHub.
+**Live Twin: approved by the user (2026-12-23).**
+Future enhancement (not now): a more detailed graphical model of the CNC machine.
+
+**What-If: built, awaiting user approval.** `WhatIfPage.jsx`, `useWhatIf.js`.
+- Uses a frozen copy of a live reading and `POST /simulate`; it never writes to the live run.
+- Sliders: speed, torque, air and process temperature (training-data ranges). Wear is not changed.
+- Own 3D twin with Original/Modified switch; comparison bars for risk, RUL and power; condition cards.
+- Checked with `scripts/verify.py` and a headless browser test.
+
+Patches so far are applied on the user's laptop with `git am`; push from there to sync GitHub.
 Start both servers from one PowerShell window: `Start-Process powershell` for the backend
 (`-WorkingDirectory` set to `backend`), then `npm.cmd run dev` in `frontend`.
-Live Twin: awaiting user approval.
 
-### Local test progress (Windows PowerShell, project in `$HOME\CNC-DT-App`)
-Python 3.12.10, Node v26.13.1, Git 2.56.1.
-1. Done: tools checked, repo cloned.
-2. Done: `backend\.venv` created, requirements installed.
-3. Done: backend runs (`.\.venv\Scripts\python -m uvicorn api:app` in `backend`);
-   `/health` and `/live/140` returned the expected values (warning, RUL 59.5).
-4. Current: in a second window, `cd $HOME\CNC-DT-App\frontend` then `npm.cmd install`
-   (output not yet received).
-5. Next: `npm.cmd run dev`, open the address it shows (usually http://localhost:5173).
-6. Then test one at a time: start/pause/reset, speed 1x/5x/10x, rotate, zoom, click parts,
-   alerts and charts; Warning appears near minute 137, Critical near minute 211.
-   First apply the fix patch and restart the backend. Also test Resume after stopping the API.
-7. Then ask the user to approve Live Twin.
+### Local setup (Windows PowerShell, project in `$HOME\CNC-DT-App`)
+Python 3.12.10, Node v26.13.1, Git 2.56.1. Backend venv in `backend\.venv`. Both servers run.
 
-After approval: What-If, then Overview and RUL, Advisor & Explainability, Data & Logs, Google sign-in, deploy.
+After What-If is approved: Overview and RUL, Advisor & Explainability, Data & Logs, Google sign-in, deploy.
 
 ## Checking changes
 Sessions may lack package installs. GitHub Actions verifies the backend, builds the frontend and

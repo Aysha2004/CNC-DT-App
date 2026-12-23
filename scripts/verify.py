@@ -70,6 +70,10 @@ try:
           f"first step per status: {seen}")
 
     rank = ["normal", "warning", "critical"]
+    before = call("/live/140")
+    call("/simulate", {"readings": before["readings"], "changes": {"Rotational speed": 2500, "Torque": 70}})
+    check("what-if leaves the live run unchanged", call("/live/140") == before)
+
     run = [call(f"/live/{step}")["result"] for step in range(251)]
     tool = [rank.index(x["tool_condition"]) for x in run]
     check("tool condition never reverses", tool == sorted(tool))

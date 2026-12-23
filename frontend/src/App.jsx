@@ -1,30 +1,43 @@
+import { useState } from 'react'
 import LivePage from './LivePage.jsx'
+import WhatIfPage from './WhatIfPage.jsx'
 import { useSimulation } from './useSimulation.js'
+import { useWhatIf } from './useWhatIf.js'
 
-const LATER = ['Overview', 'RUL Prediction', 'What-If', 'Advisor & Explainability', 'Data & Logs']
+const PAGES = [
+  { name: 'Live Twin', subtitle: 'Simulated run of one CNC milling machine', ready: true },
+  { name: 'Overview' },
+  { name: 'RUL Prediction' },
+  { name: 'What-If', subtitle: 'Try different operating conditions on a copy of the machine', ready: true },
+  { name: 'Advisor & Explainability' },
+  { name: 'Data & Logs' },
+]
 
 export default function App() {
   const sim = useSimulation()
+  const [page, setPage] = useState('Live Twin')
+  const scenario = useWhatIf(sim.data, page === 'What-If') // kept here so it survives page changes
+  const current = PAGES.find((p) => p.name === page)
+
   return (
     <div className="shell">
       <nav>
         <div className="brand">CNC <span>Twin</span></div>
-        <button className="nav active">Live Twin</button>
-        {LATER.map((name) => (
-          <button key={name} className="nav" disabled>
-            {name} <small>soon</small>
+        {PAGES.map(({ name, ready }) => (
+          <button key={name} className={name === page ? 'nav active' : 'nav'} disabled={!ready} onClick={() => setPage(name)}>
+            {name} {!ready && <small>soon</small>}
           </button>
         ))}
       </nav>
       <main>
         <header>
           <div>
-            <h1>Live Twin</h1>
-            <p className="muted">Simulated run of one CNC milling machine</p>
+            <h1>{page}</h1>
+            <p className="muted">{current.subtitle}</p>
           </div>
-          <span className="badge">Simulated data · CNC-001</span>
+          <span className="badge">{page === 'What-If' ? 'Hypothetical scenario · CNC-001' : 'Simulated data · CNC-001'}</span>
         </header>
-        <LivePage sim={sim} />
+        {page === 'Live Twin' ? <LivePage sim={sim} /> : <WhatIfPage scenario={scenario} live={sim.data} />}
       </main>
     </div>
   )

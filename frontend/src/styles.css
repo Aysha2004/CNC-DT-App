@@ -33,6 +33,15 @@ button.primary { background: #ff7a1a; border-color: #ff7a1a; color: #14100c; fon
 .axis { display: flex; justify-content: space-between; }
 .gauge { height: 10px; background: #232833; border-radius: 99px; margin: 8px 0 6px; overflow: hidden; }
 .gauge div { height: 100%; background: #ff7a1a; transition: width 0.4s; }
+.switch { display: flex; flex-direction: column; gap: 6px; }
+.switch button { padding: 6px 12px; }
+input[type='range'] { display: block; width: 100%; accent-color: #ff7a1a; }
+.bar-row { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; align-items: center; gap: 8px; margin: 8px 0; }
+.bar { height: 12px; background: #232833; border-radius: 99px; overflow: hidden; }
+.bar div { height: 100%; transition: width 0.3s; }
+.charts.three { grid-template-columns: repeat(3, 1fr); }
+.advice { margin: 10px 0 2px; }
+.stale { opacity: 0.55; }
 .alert { border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid; }
 .alert.warning { background: #2b2410; border-color: #ffcc4d; }
 .alert.critical { background: #2d1416; border-color: #ff5d5d; }
@@ -41,7 +50,7 @@ button.primary { background: #ff7a1a; border-color: #ff7a1a; color: #14100c; fon
   nav { flex-direction: row; overflow-x: auto; padding: 10px; }
   .brand { padding: 6px 12px 0; }
   .nav { white-space: nowrap; }
-  .live, .charts { grid-template-columns: 1fr; }
+  .live, .charts, .charts.three { grid-template-columns: 1fr; }
   .stats { grid-template-columns: 1fr 1fr; }
   .viewer { height: 380px; }
   .overlay { max-width: 55%; }
