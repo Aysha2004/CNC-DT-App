@@ -57,6 +57,8 @@ input[type='search'] { cursor: text; min-width: 220px; }
 table { border-collapse: collapse; width: 100%; white-space: nowrap; }
 th, td { text-align: left; padding: 8px 12px 8px 0; border-bottom: 1px solid #232833; }
 th { position: sticky; top: 0; background: #14171d; color: #9aa3b2; font-size: 12px; }
+.account { margin-top: auto; display: flex; flex-direction: column; gap: 6px; font-size: 12px; overflow-wrap: anywhere; }
+.problem { color: #ff8080; }
 .alert { border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid; }
 .alert.warning { background: #2b2410; border-color: #ffcc4d; }
 .alert.critical { background: #2d1416; border-color: #ff5d5d; }

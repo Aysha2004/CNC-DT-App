@@ -91,7 +91,31 @@ first seen (5x/10x skip minutes).
 `pred_contribs` (checked against the `shap` library). Results also include rule-based `actions`.
 The backend must be restarted after applying this change.
 
-**Data & Logs: built, awaiting user approval** (`LogsPage.jsx`): current-run table, search,
+**Data & Logs: built** (`LogsPage.jsx`) (`LogsPage.jsx`): current-run table, search,
+status filter, CSV download (made in the browser).
+
+**Google sign-in and saved logs: built, awaiting user test and approval.** Sign-in is optional.
+`supabase.js`, `useAccount.js`, `useCloudLogs.js`; table and row level security in
+`supabase/schema.sql` (already run by the user). Project: `oymqprpzwumyhoqleukx`. Google
+provider configured by the user, with test users; redirect `http://localhost:5173`.
+Tested only with a mocked Supabase. After deploying, add the live URL to Google's JavaScript
+origins and Supabase's Site URL and Redirect URLs.
+
+After approval: deploy.
+
+### Local setup (Windows PowerShell, project in `$HOME\CNC-DT-App`)
+Python 3.12.10, Node v26.13.1, Git 2.56.1. Backend venv in `backend\.venv`. Both servers run.
+
+**Overview and RUL Prediction: approved by the user (2026-12-23)** (`OverviewPage.jsx`, `RulPage.jsx`,
+`shared.jsx`). Both read the same live run; no backend change. Status changes list the minute
+first seen (5x/10x skip minutes).
+
+**Advisor & Explainability: approved by the user (2026-12-23)** (`AdvisorPage.jsx`,
+`backend/explain.py`). `POST /explain`, `GET /explain/global`; SHAP values come from XGBoost's
+`pred_contribs` (checked against the `shap` library). Results also include rule-based `actions`.
+The backend must be restarted after applying this change.
+
+**Data & Logs: built** (`LogsPage.jsx`) (`LogsPage.jsx`): current-run table, search,
 status filter, CSV download (made in the browser). Not persistent yet: saving logs to Supabase
 is still pending and needs the user's Supabase project.
 

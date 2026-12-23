@@ -5,6 +5,8 @@ import LogsPage from './LogsPage.jsx'
 import OverviewPage from './OverviewPage.jsx'
 import RulPage from './RulPage.jsx'
 import WhatIfPage from './WhatIfPage.jsx'
+import { useAccount } from './useAccount.js'
+import { useCloudLogs } from './useCloudLogs.js'
 import { useSimulation } from './useSimulation.js'
 import { useWhatIf } from './useWhatIf.js'
 
@@ -19,6 +21,8 @@ const PAGES = [
 
 export default function App() {
   const sim = useSimulation()
+  const account = useAccount()
+  const saveError = useCloudLogs(account.user, sim.runId, sim.history)
   const [page, setPage] = useState('Live Twin')
   const scenario = useWhatIf(sim.data, page === 'What-If') // kept here so it survives page changes
   const current = PAGES.find((p) => p.name === page)
@@ -32,6 +36,21 @@ export default function App() {
             {name} {!ready && <small>soon</small>}
           </button>
         ))}
+        <div className="account">
+          {account.user ? (
+            <>
+              <span className="muted">{account.user.email}</span>
+              <button onClick={account.signOut}>Sign out</button>
+            </>
+          ) : (
+            <>
+              <button onClick={account.signIn}>Sign in with Google</button>
+              <span className="muted">Sign in to save logs. Do it before starting a run.</span>
+            </>
+          )}
+          {account.error && <span className="problem">Sign-in failed: {account.error}</span>}
+          {saveError && <span className="problem">Logs not saved: {saveError}</span>}
+        </div>
       </nav>
       <main>
         <header>
@@ -45,7 +64,7 @@ export default function App() {
         {page === 'Overview' && <OverviewPage sim={sim} />}
         {page === 'RUL Prediction' && <RulPage sim={sim} />}
         {page === 'Advisor & Explainability' && <AdvisorPage sim={sim} scenario={scenario} />}
-        {page === 'Data & Logs' && <LogsPage sim={sim} />}
+        {page === 'Data & Logs' && <LogsPage sim={sim} user={account.user} />}
         {page === 'What-If' && <WhatIfPage scenario={scenario} live={sim.data} />}
       </main>
     </div>

@@ -5,7 +5,7 @@ export const LAST_STEP = 250
 
 // Steps through the backend's simulated run. One step is one minute of tool wear.
 export function useSimulation() {
-  const [run, setRun] = useState({ id: 0, step: 0 })
+  const [run, setRun] = useState(() => ({ id: crypto.randomUUID(), step: 0 }))
   const [running, setRunning] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [data, setData] = useState(null)
@@ -61,8 +61,8 @@ export function useSimulation() {
     setData(null)
     setError(null)
     setHistory([])
-    setRun((r) => ({ id: r.id + 1, step: 0 }))
+    setRun({ id: crypto.randomUUID(), step: 0 })
   }, [])
 
-  return { data, history, error, running, start, pause, speed, setSpeed, reset }
+  return { runId: run.id, data, history, error, running, start, pause, speed, setSpeed, reset }
 }

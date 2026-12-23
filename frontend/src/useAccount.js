@@ -1,0 +1,27 @@
+import { useEffect, useState } from 'react'
+import { supabase } from './supabase.js'
+
+// Google sign-in is optional: the app works without it, only logs are not saved.
+export function useAccount() {
+  const [user, setUser] = useState(null)
+  // Google sends errors back in the address bar.
+  const [error, setError] = useState(() =>
+    new URLSearchParams(window.location.hash.slice(1) || window.location.search).get('error_description'))
+
+  useEffect(() => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(session?.user ?? null))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  const signIn = async () => {
+    setError(null)
+    const { error: failed } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin },
+    })
+    if (failed) setError(failed.message)
+  }
+  const signOut = () => supabase.auth.signOut()
+
+  return { user, error, signIn, signOut }
+}
