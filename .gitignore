@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.db
+*.pem
+*.key
+client_secret*.json
