@@ -69,11 +69,11 @@ export default function AdvisorPage({ sim, scenario }) {
         <div className="charts">
           <div>
             <div className="label">Why</div>
-            <ul>{(result?.reasons.length ? result.reasons : ['No warning reasons.']).map((t) => <li key={t}>{t}</li>)}</ul>
+            <ul>{result && (result.reasons.length ? result.reasons : ['No warning reasons.']).map((t) => <li key={t}>{t}</li>)}</ul>
           </div>
           <div>
             <div className="label">Suggested actions (rule-based)</div>
-            <ul>{(result?.actions?.length ? result.actions : ['Continue monitoring.']).map((t) => <li key={t}>{t}</li>)}</ul>
+            <ul>{result && (result.actions?.length ? result.actions : ['Continue monitoring.']).map((t) => <li key={t}>{t}</li>)}</ul>
           </div>
         </div>
       </div>

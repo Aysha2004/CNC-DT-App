@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import AdvisorPage from './AdvisorPage.jsx'
 import LivePage from './LivePage.jsx'
+import LogsPage from './LogsPage.jsx'
 import OverviewPage from './OverviewPage.jsx'
 import RulPage from './RulPage.jsx'
 import WhatIfPage from './WhatIfPage.jsx'
@@ -13,7 +14,7 @@ const PAGES = [
   { name: 'RUL Prediction', subtitle: 'Remaining useful life of the cutting tool', ready: true },
   { name: 'What-If', subtitle: 'Try different operating conditions on a copy of the machine', ready: true },
   { name: 'Advisor & Explainability', subtitle: 'Advice, and why the model gave that risk', ready: true },
-  { name: 'Data & Logs' },
+  { name: 'Data & Logs', subtitle: 'Every reading of the current run', ready: true },
 ]
 
 export default function App() {
@@ -44,6 +45,7 @@ export default function App() {
         {page === 'Overview' && <OverviewPage sim={sim} />}
         {page === 'RUL Prediction' && <RulPage sim={sim} />}
         {page === 'Advisor & Explainability' && <AdvisorPage sim={sim} scenario={scenario} />}
+        {page === 'Data & Logs' && <LogsPage sim={sim} />}
         {page === 'What-If' && <WhatIfPage scenario={scenario} live={sim.data} />}
       </main>
     </div>
