@@ -50,8 +50,21 @@ illustrative. The previews predate the decisions above; the decisions win.
 ## Status
 Verified: model metrics, SHAP local values, API, simulated run.
 Done: app shell and Live Twin page (`frontend/`), `GET /live/{step}`.
-Live Twin: awaiting user approval. Local test on Windows (2026-12-23): tools checked, repo cloned,
-backend packages installed; running the backend and frontend is still to be tested.
+Live Twin: awaiting user approval.
+
+### Local test progress (Windows PowerShell, project in `$HOME\CNC-DT-App`)
+Python 3.12.10, Node v26.13.1, Git 2.56.1.
+1. Done: tools checked, repo cloned.
+2. Done: `backend\.venv` created, requirements installed.
+3. Done: backend runs (`.\.venv\Scripts\python -m uvicorn api:app` in `backend`);
+   `/health` and `/live/140` returned the expected values (warning, RUL 59.5).
+4. Current: in a second window, `cd $HOME\CNC-DT-App\frontend` then `npm.cmd install`
+   (output not yet received).
+5. Next: `npm.cmd run dev`, open the address it shows (usually http://localhost:5173).
+6. Then test one at a time: start/pause/reset, speed 1x/5x/10x, rotate, zoom, click parts,
+   alerts and charts; Warning appears near minute 137, Critical near minute 220.
+7. Then ask the user to approve Live Twin.
+
 After approval: What-If, then Overview and RUL, Advisor & Explainability, Data & Logs, Google sign-in, deploy.
 
 ## Checking changes
