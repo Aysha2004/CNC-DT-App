@@ -1,7 +1,8 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Path
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from recommend import recommend
+from simulation import readings_at
 
 app = FastAPI()
 
@@ -26,3 +27,8 @@ def simulate(data: WhatIf):
     baseline = recommend(data.readings)
     changed = recommend({**data.readings, **data.changes})
     return {"baseline": baseline, "simulated": changed}
+@app.get("/live/{step}")
+def live(step: int = Path(ge=0, le=250)):
+    """One step of the simulated run (generated readings, not measurements)."""
+    readings = readings_at(step)
+    return {"step": step, "readings": readings, "result": recommend(readings)}

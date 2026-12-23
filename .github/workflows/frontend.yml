@@ -1,0 +1,27 @@
+name: Build and check frontend
+on:
+  push:
+    paths: ["frontend/**", "backend/**", "scripts/screenshot.py", ".github/workflows/frontend.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm install && npm run build
+        working-directory: frontend
+      - run: pip install -r backend/requirements.txt playwright && playwright install --with-deps chromium
+      - name: Run app and take a screenshot
+        run: |
+          (cd backend && python -m uvicorn api:app --port 8000 &)
+          (cd frontend && npm run preview -- --port 4173 &)
+          sleep 10
+          python scripts/screenshot.py

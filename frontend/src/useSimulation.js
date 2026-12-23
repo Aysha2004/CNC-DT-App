@@ -1,0 +1,57 @@
+import { useCallback, useEffect, useState } from 'react'
+
+const API = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+export const LAST_STEP = 250
+
+// Steps through the backend's simulated run. One step is one minute of tool wear.
+export function useSimulation() {
+  const [run, setRun] = useState({ id: 0, step: 0 })
+  const [running, setRunning] = useState(false)
+  const [speed, setSpeed] = useState(1)
+  const [data, setData] = useState(null)
+  const [history, setHistory] = useState([])
+  const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const abort = new AbortController()
+    fetch(`${API}/live/${run.step}`, { signal: abort.signal })
+      .then((r) => {
+        if (!r.ok) throw new Error(`API returned ${r.status}`)
+        return r.json()
+      })
+      .then((d) => {
+        setData(d)
+        setError(null)
+        setHistory((h) => [...h.filter((p) => p.step < d.step), d])
+      })
+      .catch((e) => {
+        if (e.name === 'AbortError') return
+        setRunning(false)
+        setError(`Cannot reach the prediction API at ${API}. ${e.message}`)
+      })
+    return () => abort.abort()
+  }, [run])
+
+  // Schedule the next step only after the current one has arrived.
+  useEffect(() => {
+    if (!running || !data || data.step !== run.step) return
+    if (data.step >= LAST_STEP) {
+      setRunning(false)
+      return
+    }
+    const t = setTimeout(
+      () => setRun((r) => ({ ...r, step: Math.min(LAST_STEP, r.step + speed) })),
+      800,
+    )
+    return () => clearTimeout(t)
+  }, [running, data, run.step, speed])
+
+  const reset = useCallback(() => {
+    setRunning(false)
+    setData(null)
+    setHistory([])
+    setRun((r) => ({ id: r.id + 1, step: 0 }))
+  }, [])
+
+  return { data, history, error, running, setRunning, speed, setSpeed, reset }
+}
