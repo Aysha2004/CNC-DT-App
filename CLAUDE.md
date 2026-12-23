@@ -82,11 +82,16 @@ Start both servers from one PowerShell window: `Start-Process powershell` for th
 ### Local setup (Windows PowerShell, project in `$HOME\CNC-DT-App`)
 Python 3.12.10, Node v26.13.1, Git 2.56.1. Backend venv in `backend\.venv`. Both servers run.
 
-**Overview and RUL Prediction: built, awaiting user approval** (`OverviewPage.jsx`, `RulPage.jsx`,
+**Overview and RUL Prediction: approved by the user (2026-12-23)** (`OverviewPage.jsx`, `RulPage.jsx`,
 `shared.jsx`). Both read the same live run; no backend change. Status changes list the minute
 first seen (5x/10x skip minutes).
 
-After approval: Advisor & Explainability, Data & Logs, Google sign-in, deploy.
+**Advisor & Explainability: built, awaiting user approval** (`AdvisorPage.jsx`,
+`backend/explain.py`). `POST /explain`, `GET /explain/global`; SHAP values come from XGBoost's
+`pred_contribs` (checked against the `shap` library). Results also include rule-based `actions`.
+The backend must be restarted after applying this change.
+
+After approval: Data & Logs, Google sign-in, deploy.
 
 ## Checking changes
 Sessions may lack package installs. GitHub Actions verifies the backend, builds the frontend and

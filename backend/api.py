@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Path
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+from explain import explain_reading, global_importance
 from recommend import recommend
 from simulation import readings_at
 
@@ -32,3 +33,11 @@ def live(step: int = Path(ge=0, le=250)):
     """One step of the simulated run (generated readings, not measurements)."""
     readings = readings_at(step)
     return {"step": step, "readings": readings, "result": recommend(readings)}
+
+@app.post("/explain")
+def explain(readings: dict):
+    return {"result": recommend(readings), **explain_reading(readings)}
+
+@app.get("/explain/global")
+def explain_global():
+    return global_importance()

@@ -39,6 +39,14 @@ try:
 except Exception as e:
     check("SHAP local values", False, repr(e))
 
+try:
+    from explain import shap_values
+    row = X_test.iloc[:50]
+    ours = shap_values(row)[:, :-1]
+    check("API SHAP matches the shap library", np.allclose(ours, shap.TreeExplainer(models["XGBoost"]).shap_values(row), atol=0.001))
+except Exception as e:
+    check("API SHAP matches the shap library", False, repr(e))
+
 server = subprocess.Popen([sys.executable, "-m", "uvicorn", "api:app", "--port", "8000"])
 
 def call(path, body=None):
@@ -73,6 +81,13 @@ try:
     before = call("/live/140")
     call("/simulate", {"readings": before["readings"], "changes": {"Rotational speed": 2500, "Torque": 70}})
     check("what-if leaves the live run unchanged", call("/live/140") == before)
+
+    worn = readings_at(220)
+    e = call("/explain", worn)
+    log_odds = e["base_value"] + sum(p["shap"] for p in e["contributions"])
+    risk = 1 / (1 + np.exp(-log_odds))
+    check("local SHAP adds up to the model risk", abs(risk - e["result"]["failure_risk"]) < 0.01, round(float(risk), 3))
+    check("global SHAP covers all 8 features", len(call("/explain/global")) == 8)
 
     run = [call(f"/live/{step}")["result"] for step in range(251)]
     tool = [rank.index(x["tool_condition"]) for x in run]

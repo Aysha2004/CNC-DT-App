@@ -49,7 +49,20 @@ def recommend(readings):
     # Overall status is the worse of the two.
     status = max(operating, tool, key=LEVELS.index)
 
-    return {"status": status, "operating_status": operating, "tool_condition": tool,
+    # Rule-based suggestions, one for each kind of problem found.
+    actions = []
+    if power > 9000:
+        actions.append("Reduce torque or speed to bring spindle power below 9000 W.")
+    if power < 3500:
+        actions.append("Check the torque and speed settings: spindle power is below 3500 W.")
+    if rul < 70:
+        actions.append("Lower the spindle speed to extend tool life, or change the tool.")
+    if tool != "normal":
+        actions.append("Plan a tool replacement." if tool == "warning" else "Replace the tool before more cutting.")
+    if risk >= 0.1:
+        actions.append("Inspect the machine. The chart below shows what raised the model's risk.")
+
+    return {"actions": actions, "status": status, "operating_status": operating, "tool_condition": tool,
             "advice": ADVICE[status], "reasons": reasons,
             "failure_risk": risk, "rul_minutes": rul, "power_w": round(power)}
 

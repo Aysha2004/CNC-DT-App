@@ -13,16 +13,20 @@ def estimate_rul(rpm, tool_wear):
     life = BASE_LIFE * (REF_RPM / rpm) ** (1 / N)
     return max(0, life - tool_wear)
 
-def predict(readings):
+def features(readings):
+    """The model's input row, built from raw readings."""
     r = dict(readings)
     r["temp_diff"] = r["Process temperature"] - r["Air temperature"]
     r["power"] = r["Torque"] * r["Rotational speed"] * 2 * 3.14159 / 60
     r["Type"] = {"L": 0, "M": 1, "H": 2}[r["Type"]]
     columns = ["Type", "Air temperature", "Process temperature", "Rotational speed",
                "Torque", "Tool wear", "temp_diff", "power"]
-    X = pd.DataFrame([r])[columns]
+    return pd.DataFrame([r])[columns]
+
+def predict(readings):
+    X = features(readings)
     risk = float(model.predict_proba(X)[0, 1])
-    rul = estimate_rul(r["Rotational speed"], r["Tool wear"])
+    rul = estimate_rul(readings["Rotational speed"], readings["Tool wear"])
     return {"failure_risk": round(risk, 3), "rul_minutes": round(rul, 1)}
 
 if __name__ == "__main__":

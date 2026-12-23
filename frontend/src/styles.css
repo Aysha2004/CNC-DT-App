@@ -47,6 +47,11 @@ input[type='range'] { display: block; width: 100%; accent-color: #ff7a1a; }
 .events { list-style: none; padding: 0; margin: 8px 0 0; max-height: 220px; overflow: auto; }
 .events li { padding: 4px 0; border-top: 1px solid #232833; }
 .formula { font-family: ui-monospace, monospace; color: #ff9a4d; overflow-wrap: anywhere; }
+.shap-row { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 52px; gap: 8px; align-items: center; margin: 9px 0; }
+.shap-row b { text-align: right; }
+.diverge { position: relative; height: 12px; background: #232833; border-radius: 99px; }
+.diverge::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #9aa3b2; }
+.diverge div { position: absolute; top: 0; bottom: 0; }
 .alert { border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; border: 1px solid; }
 .alert.warning { background: #2b2410; border-color: #ffcc4d; }
 .alert.critical { background: #2d1416; border-color: #ff5d5d; }
