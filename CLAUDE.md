@@ -55,86 +55,46 @@ illustrative. The previews predate the decisions above; the decisions win.
 - SHAP explains the model, not physical causation.
 
 ## Status
-Verified: model metrics, SHAP local values, API, simulated run.
-Done: app shell and Live Twin page (`frontend/`), `GET /live/{step}`.
-Fixed (2026-12-23): status split into operating risk and tool condition; after a lost
-connection, Resume retries the same step and keeps history. Checked with `scripts/verify.py`
-and a headless browser test that stopped and restarted the API.
-Simulated run: overall Warning at minute 137, Critical at 211. Operating risk still moves
-both ways by design. The RUL value also moves with speed.
-Upgraded (2026-12-23): the 3D view is a gantry CNC router in a teal technical-illustration
-style with dark outlines (user's reference picture; replaces the earlier enclosed machine).
-The rest of the app keeps the charcoal and orange theme. It shows the gantry and Z slide
-moving, the workpiece being cut, chips (spindle power), sparks and tool colour (wear), a
-status lamp and a close-up view (`Router.jsx`, `Cutting.jsx`, `Machine3D.jsx`).
-The cutting path is illustrative. Checked in a headless browser only; user to check.
-**Live Twin: approved by the user (2026-12-23).**
-Future enhancement (not now): a more detailed graphical model of the CNC machine.
+Updated 2026-12-24.
 
-**What-If: approved by the user (2026-12-23).** `WhatIfPage.jsx`, `useWhatIf.js`.
-- Uses a frozen copy of a live reading and `POST /simulate`; it never writes to the live run.
-- Sliders: speed, torque, air and process temperature (training-data ranges). Wear is not changed.
-- Own 3D twin with Original/Modified switch; comparison bars for risk, RUL and power; condition cards.
-- Checked with `scripts/verify.py` and a headless browser test.
+### Live
+- Frontend: https://cnc-twin.vercel.app (`VITE_API_URL`, `VITE_PUBLIC_SUPPORT_EMAIL` set in Vercel)
+- Backend: https://cnc-twin-api-pi.vercel.app
+- Supabase project `oymqprpzwumyhoqleukx`: Site URL and redirects set; SMTP uses
+  `cnctwin.support@gmail.com`. Google OAuth app branded and published.
+- PR #1 (policy pages) merged. Pushing to `main` redeploys both Vercel projects.
 
-Patches so far are applied on the user's laptop with `git am`; push from there to sync GitHub.
-Start both servers from one PowerShell window: `Start-Process powershell` for the backend
-(`-WorkingDirectory` set to `backend`), then `npm.cmd run dev` in `frontend`.
+Verified by the user: `/health`, `/live/0`, frontend to backend connection, Google sign-in,
+email code delivery, `/privacy`, `/terms`.
 
-**Sign-in and Verification pages: built, awaiting user test.** The code is used to confirm a new
-account and to reset a password. Tested with a mocked Supabase only.
-Pending in the Supabase dashboard (user): custom SMTP (needed on this free project to edit
-templates), `{{ .Token }}` in the "Confirm signup" and "Reset password" templates, OTP length 6.
+### Remaining
+- Test every page on the live site.
+- New-user registration and saved logs on the live site.
+- Keep-alive: `/keepalive` returns `awake` and the cron job is listed in the backend project.
 
-### Deployment (plan approved 2026-12-23)
-Two Vercel Hobby projects from this repo: root `backend` (FastAPI, `index.py`) and root
-`frontend` (Vite, env `VITE_API_URL` = backend address). Supabase stays. `vercel.json` in
-`backend` calls `/keepalive` daily (needs `public.keep_awake()` from `supabase/schema.sql`);
-this reduces the risk of a pause but does not guarantee it. After deploying: set the live URL
-in Supabase (Site URL, Redirect URLs) and Google (JavaScript origin), publish the Google app.
-`requirements.txt` is now runtime only; `shap` is installed separately for `verify.py`.
+### Built modules (approved unless noted)
+- Live Twin: gantry CNC view in teal technical-illustration style (`Router.jsx`, `Cutting.jsx`,
+  `Machine3D.jsx`), cutting path illustrative. Future enhancement: a more detailed machine.
+  Status is split into operating risk (rises and falls) and tool condition (never reverses);
+  Resume after a lost connection keeps history. Overall Warning at minute 137, Critical at 211.
+- What-If: `WhatIfPage.jsx`, `useWhatIf.js`; frozen copy of a live reading, `POST /simulate`.
+- Overview and RUL Prediction: `OverviewPage.jsx`, `RulPage.jsx`, same live run.
+- Advisor & Explainability: `AdvisorPage.jsx`, `backend/explain.py`; SHAP from XGBoost
+  `pred_contribs`; rule-based `actions`.
+- Data & Logs (`LogsPage.jsx`): this run and saved logs, search, filter, CSV.
+- Sign-in (optional), verification and saved logs: `AuthPages.jsx`, `useAccount.js`,
+  `useCloudLogs.js`, table and row level security in `supabase/schema.sql`.
+- Policy pages: `PolicyPage.jsx`, `frontend/vercel.json`. Update them if data handling changes.
 
-### Local setup (Windows PowerShell, project in `$HOME\CNC-DT-App`)
-Python 3.12.10, Node v26.13.1, Git 2.56.1. Backend venv in `backend\.venv`. Both servers run.
+### Deployment notes
+Two Vercel Hobby projects from this repo, roots `backend` (`index.py`) and `frontend` (Vite).
+`backend/vercel.json` calls `/keepalive` daily (needs `public.keep_awake()`); this reduces but
+does not remove the risk of Supabase pausing. `requirements.txt` is runtime only; install
+`shap` separately for `scripts/verify.py`.
 
-**Overview and RUL Prediction: approved by the user (2026-12-23)** (`OverviewPage.jsx`, `RulPage.jsx`,
-`shared.jsx`). Both read the same live run; no backend change. Status changes list the minute
-first seen (5x/10x skip minutes).
-
-**Advisor & Explainability: approved by the user (2026-12-23)** (`AdvisorPage.jsx`,
-`backend/explain.py`). `POST /explain`, `GET /explain/global`; SHAP values come from XGBoost's
-`pred_contribs` (checked against the `shap` library). Results also include rule-based `actions`.
-The backend must be restarted after applying this change.
-
-**Data & Logs: built** (`LogsPage.jsx`) (`LogsPage.jsx`): current-run table, search,
-status filter, CSV download (made in the browser).
-
-**Google sign-in and saved logs: built, awaiting user test and approval.** Sign-in is optional.
-`supabase.js`, `useAccount.js`, `useCloudLogs.js`; table and row level security in
-`supabase/schema.sql` (already run by the user). Project: `oymqprpzwumyhoqleukx`. Google
-provider configured by the user, with test users; redirect `http://localhost:5173`.
-Tested only with a mocked Supabase. After deploying, add the live URL to Google's JavaScript
-origins and Supabase's Site URL and Redirect URLs.
-
-After approval: deploy.
-
-### Local setup (Windows PowerShell, project in `$HOME\CNC-DT-App`)
-Python 3.12.10, Node v26.13.1, Git 2.56.1. Backend venv in `backend\.venv`. Both servers run.
-
-**Overview and RUL Prediction: approved by the user (2026-12-23)** (`OverviewPage.jsx`, `RulPage.jsx`,
-`shared.jsx`). Both read the same live run; no backend change. Status changes list the minute
-first seen (5x/10x skip minutes).
-
-**Advisor & Explainability: approved by the user (2026-12-23)** (`AdvisorPage.jsx`,
-`backend/explain.py`). `POST /explain`, `GET /explain/global`; SHAP values come from XGBoost's
-`pred_contribs` (checked against the `shap` library). Results also include rule-based `actions`.
-The backend must be restarted after applying this change.
-
-**Data & Logs: built** (`LogsPage.jsx`) (`LogsPage.jsx`): current-run table, search,
-status filter, CSV download (made in the browser). Not persistent yet: saving logs to Supabase
-is still pending and needs the user's Supabase project.
-
-After approval: Google sign-in and Supabase logs, then deploy.
+### Local setup (Windows PowerShell, `$HOME\CNC-DT-App`)
+Python 3.12.10, Node v26.13.1, Git 2.56.1; backend venv in `backend\.venv`. The user applies
+chat-made patches with `git am` and pushes.
 
 ## Checking changes
 Sessions may lack package installs. GitHub Actions verifies the backend, builds the frontend and
