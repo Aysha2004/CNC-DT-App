@@ -18,8 +18,7 @@ Final-year undergraduate project (CSE, TIST). Must be credible, polished and exp
   separate 6-digit email code page, laid out as pages 1-2 of `docs/page-previews.pdf`
   (`AuthPages.jsx`). Google through Supabase stays as a secondary link. Sign-in is not required:
   "Continue without signing in" keeps the app usable for a demo.
-- React + Three.js (Vercel), existing FastAPI (Render), logs in Supabase with CSV export.
-  Render's free tier loses local files, so SQLite there is not persistent.
+- React + Three.js and FastAPI on separate Vercel Hobby projects, logs in Supabase with CSV export.
 
 ## Pages (no Methodology page)
 1. Live Twin (landing): interactive 3D machine (rotate, zoom, click parts), readings, risk, RUL,
@@ -141,3 +140,9 @@ After approval: Google sign-in and Supabase logs, then deploy.
 Sessions may lack package installs. GitHub Actions verifies the backend, builds the frontend and
 prints a screenshot (`SHOT:` base64 lines in the job log). Run locally:
 `cd backend && uvicorn api:app`, then `cd frontend && npm install && npm run dev`.
+
+### Public OAuth branding (2026-12-24)
+The user reports both Vercel deployments are working and has configured Supabase production authentication URLs and Google JavaScript origins. Google OAuth publication is pending.
+Public pages `/privacy` and `/terms` are rendered before the app is loaded, without authentication or prediction API calls. They use the existing theme, and the Sign-In page links to both. `frontend/vercel.json` rewrites these paths to the frontend entry point for direct visits. Review the draft policies and verify both production URLs in a private browser before adding them to Google Branding; brand/domain verification may still be required. No model or auth logic changes.
+
+Set the frontend's optional public Config environment variable `VITE_PUBLIC_SUPPORT_EMAIL` to the project owner's approved public contact address before OAuth publication. It is intentionally not committed and is not a secret (visible in the policy pages). If unset, the pages refer to the support contact shown during Google Sign-In; verify the contact is visible to users before publishing.

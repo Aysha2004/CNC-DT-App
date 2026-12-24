@@ -126,6 +126,10 @@ export function SignInPage({ mode, setMode, account, onVerify, onDone, onSkip })
               <button type="button" onClick={onSkip}>Continue without signing in</button>
             </div>
           )}
+          <div className="links policy-links">
+            <a href="/privacy">Privacy Policy</a>
+            <a href="/terms">Terms of Service</a>
+          </div>
         </form>
       </section>
     </div>
