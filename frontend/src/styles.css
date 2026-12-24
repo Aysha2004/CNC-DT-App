@@ -109,3 +109,18 @@ th { position: sticky; top: 0; background: #14171d; color: #9aa3b2; font-size: 1
   .hero h1 { margin-top: 20px; }
   .panel { padding: 28px 18px; }
 }
+
+/* Public legal information, using the existing industrial theme. */
+.policy-page { padding: clamp(24px, 5vw, 64px) 20px; }
+.policy-document { width: min(100%, 760px); margin: 0 auto; padding: clamp(20px, 4vw, 40px);
+  background: #14171d; border: 1px solid #232833; border-radius: 14px; line-height: 1.7; }
+.policy-document .brand { padding: 0; margin-bottom: 10px; }
+.policy-document h1 { margin: 24px 0 4px; font-size: clamp(28px, 4vw, 40px); line-height: 1.2; }
+.policy-document h2 { margin: 28px 0 10px; font-size: 20px; }
+.policy-document p, .policy-document li { color: #c7ced9; }
+.policy-document li { margin: 10px 0; }
+.policy-document .policy-date { color: #9aa3b2; font-size: 13px; margin-bottom: 20px; }
+.policy-document a, .policy-links a { color: #ff9a4d; overflow-wrap: anywhere; }
+.policy-document a:hover, .policy-links a:hover { color: #eef0f4; }
+.policy-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px 18px; }
+.policy-document .policy-links { border-top: 1px solid #232833; padding-top: 20px; margin-top: 28px; }
