@@ -1,7 +1,8 @@
+from pathlib import Path
 import joblib
 import pandas as pd
 
-model = joblib.load("models/XGBoost.pkl")
+model = joblib.load(Path(__file__).parent / "models" / "XGBoost.pkl")
 
 # --- Assumptions for the physics-based RUL (we state these in the report) ---
 BASE_LIFE = 240    # minutes of tool life at the reference speed (end of the dataset's 200-240 min tool-wear failure window)

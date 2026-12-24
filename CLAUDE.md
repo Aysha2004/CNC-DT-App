@@ -87,6 +87,14 @@ account and to reset a password. Tested with a mocked Supabase only.
 Pending in the Supabase dashboard (user): custom SMTP (needed on this free project to edit
 templates), `{{ .Token }}` in the "Confirm signup" and "Reset password" templates, OTP length 6.
 
+### Deployment (plan approved 2026-12-23)
+Two Vercel Hobby projects from this repo: root `backend` (FastAPI, `index.py`) and root
+`frontend` (Vite, env `VITE_API_URL` = backend address). Supabase stays. `vercel.json` in
+`backend` calls `/keepalive` daily (needs `public.keep_awake()` from `supabase/schema.sql`);
+this reduces the risk of a pause but does not guarantee it. After deploying: set the live URL
+in Supabase (Site URL, Redirect URLs) and Google (JavaScript origin), publish the Google app.
+`requirements.txt` is now runtime only; `shap` is installed separately for `verify.py`.
+
 ### Local setup (Windows PowerShell, project in `$HOME\CNC-DT-App`)
 Python 3.12.10, Node v26.13.1, Git 2.56.1. Backend venv in `backend\.venv`. Both servers run.
 

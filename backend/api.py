@@ -1,7 +1,8 @@
-from fastapi import FastAPI, Path
+from fastapi import FastAPI, HTTPException, Path
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from explain import explain_reading, global_importance
+from keepalive import ping
 from recommend import recommend
 from simulation import readings_at
 
@@ -41,3 +42,12 @@ def explain(readings: dict):
 @app.get("/explain/global")
 def explain_global():
     return global_importance()
+
+# Called once a day by Vercel Cron (vercel.json).
+@app.get("/keepalive")
+def keepalive():
+    try:
+        ping()
+    except OSError as error:
+        raise HTTPException(502, f"Database not reachable: {error}")
+    return {"database": "awake"}

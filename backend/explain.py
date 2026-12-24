@@ -5,6 +5,7 @@ needed. Values are in log-odds: above 0 pushes the failure risk up, below 0 down
 They explain the model, not the physical cause of a failure.
 """
 from functools import lru_cache
+from pathlib import Path
 
 import pandas as pd
 import xgboost as xgb
@@ -30,7 +31,7 @@ def explain_reading(readings):
 @lru_cache
 def global_importance():
     """Average size of each feature's SHAP value over the 2,000 test rows."""
-    df = pd.read_csv("data/ai4i2020.csv")
+    df = pd.read_csv(Path(__file__).parent / "data" / "ai4i2020.csv")
     df["temp_diff"] = df["Process temperature"] - df["Air temperature"]
     df["power"] = df["Torque"] * df["Rotational speed"] * 2 * 3.14159 / 60
     df["Type"] = df["Type"].map({"L": 0, "M": 1, "H": 2})

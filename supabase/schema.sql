@@ -21,3 +21,8 @@ create policy "read own logs" on public.logs
 create policy "add own logs" on public.logs
   for insert to authenticated
   with check ((select auth.uid()) = user_id);
+
+-- Lets the daily keep-alive run a query without giving it access to any data.
+create or replace function public.keep_awake() returns timestamptz
+  language sql as 'select now()';
+grant execute on function public.keep_awake() to anon;

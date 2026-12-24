@@ -8,6 +8,7 @@ with sync_playwright() as p:
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto("http://localhost:4173")
+    page.get_by_role("button", name="Continue without signing in").click()
     page.get_by_role("button", name="Start").click()
     page.get_by_label("Simulation speed").select_option("10")
     page.wait_for_function("document.body.innerText.includes('WARNING')", timeout=60000)
