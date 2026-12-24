@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { SignInPage, VerifyPage, pendingCode } from './AuthPages.jsx'
 import AdvisorPage from './AdvisorPage.jsx'
 import LivePage from './LivePage.jsx'
 import LogsPage from './LogsPage.jsx'
@@ -27,6 +28,53 @@ export default function App() {
   const scenario = useWhatIf(sim.data, page === 'What-If') // kept here so it survives page changes
   const current = PAGES.find((p) => p.name === page)
 
+  // Sign-in ('signin', 'create', 'forgot', 'newpass') and 'verify' are full pages of their own.
+  // null means the app itself is showing.
+  const [auth, setAuth] = useState(() => (pendingCode.get() ? 'verify' : null))
+  const [skipped, setSkipped] = useState(() => sessionStorage.getItem('skipSignIn') === 'yes')
+  const shown = auth ?? (!account.user && !skipped ? 'signin' : null)
+
+  useEffect(() => {
+    if (!account.ready) return
+    const hash = shown === 'verify' ? '#verify' : shown ? '#signin' : ''
+    window.history.replaceState(null, '', window.location.pathname + hash)
+  }, [account.ready, shown])
+
+  const openApp = () => {
+    pendingCode.clear()
+    setAuth(null)
+  }
+
+  if (!account.ready) return null
+  if (shown === 'verify') {
+    return (
+      <VerifyPage
+        pending={pendingCode.get()}
+        onVerified={(purpose) => {
+          pendingCode.clear()
+          setAuth(purpose === 'recovery' ? 'newpass' : null)
+        }}
+        onDifferentEmail={() => { pendingCode.clear(); setAuth('signin') }}
+      />
+    )
+  }
+  if (shown) {
+    return (
+      <SignInPage
+        mode={shown}
+        setMode={setAuth}
+        account={account}
+        onVerify={(pending) => { pendingCode.set(pending); setAuth('verify') }}
+        onDone={openApp}
+        onSkip={() => {
+          sessionStorage.setItem('skipSignIn', 'yes')
+          setSkipped(true)
+          openApp()
+        }}
+      />
+    )
+  }
+
   return (
     <div className="shell">
       <nav>
@@ -40,12 +88,20 @@ export default function App() {
           {account.user ? (
             <>
               <span className="muted">{account.user.email}</span>
-              <button onClick={account.signOut}>Sign out</button>
+              <button
+                onClick={() => {
+                  sessionStorage.removeItem('skipSignIn')
+                  setSkipped(false)
+                  account.signOut()
+                }}
+              >
+                Sign out
+              </button>
             </>
           ) : (
             <>
-              <button onClick={account.signIn}>Sign in with Google</button>
-              <span className="muted">Sign in to save logs. Do it before starting a run.</span>
+              <button onClick={() => setAuth('signin')}>Sign in</button>
+              <span className="muted">Sign in to save logs.</span>
             </>
           )}
           {account.error && <span className="problem">Sign-in failed: {account.error}</span>}

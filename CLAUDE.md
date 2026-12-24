@@ -14,7 +14,10 @@ Final-year undergraduate project (CSE, TIST). Must be credible, polished and exp
 ## Decisions
 - One machine. Live data is a **simulated run** (`backend/simulation.py`): steady wear, resettable.
 - Web app for now. Later, possibly an installable PWA.
-- Sign-in: Google through Supabase. No email code, no password form.
+- Sign-in (changed by the user after the previews were re-checked): email and password with a
+  separate 6-digit email code page, laid out as pages 1-2 of `docs/page-previews.pdf`
+  (`AuthPages.jsx`). Google through Supabase stays as a secondary link. Sign-in is not required:
+  "Continue without signing in" keeps the app usable for a demo.
 - React + Three.js (Vercel), existing FastAPI (Render), logs in Supabase with CSV export.
   Render's free tier loses local files, so SQLite there is not persistent.
 
@@ -78,6 +81,11 @@ Future enhancement (not now): a more detailed graphical model of the CNC machine
 Patches so far are applied on the user's laptop with `git am`; push from there to sync GitHub.
 Start both servers from one PowerShell window: `Start-Process powershell` for the backend
 (`-WorkingDirectory` set to `backend`), then `npm.cmd run dev` in `frontend`.
+
+**Sign-in and Verification pages: built, awaiting user test.** The code is used to confirm a new
+account and to reset a password. Tested with a mocked Supabase only.
+Pending in the Supabase dashboard (user): custom SMTP (needed on this free project to edit
+templates), `{{ .Token }}` in the "Confirm signup" and "Reset password" templates, OTP length 6.
 
 ### Local setup (Windows PowerShell, project in `$HOME\CNC-DT-App`)
 Python 3.12.10, Node v26.13.1, Git 2.56.1. Backend venv in `backend\.venv`. Both servers run.
